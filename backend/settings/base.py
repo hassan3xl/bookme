@@ -1,10 +1,15 @@
-
+from datetime import timedelta
 from pathlib import Path
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+AUTH_USER_MODEL = 'users.User'
 
 # Application definition
+
+sys.path.append(str(BASE_DIR / 'apps'))
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -13,9 +18,29 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    'rest_framework',
+    'rest_framework.authtoken', # Required by dj-rest-auth
+    'rest_framework_simplejwt',
+    
+    # 'rest_framework_simplejwt.token_blacklist', # For logout to work properly
+    
+    'dj_rest_auth',
+    'corsheaders',
+
+    'bookings',
+    'stations',
+    'users',
+    'operators',
 ]
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
+
+
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -23,9 +48,75 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'src.urls'
+SITE_ID = 1
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        # "rest_framework.authentication.TokenAuthentication",  # Basic static token auth
+        # "rest_framework.authentication.SessionAuthentication",  # Django admin & templates
+        "rest_framework_simplejwt.authentication.JWTAuthentication",  # SPA & mobile apps
+
+    ],
+
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',  # For guests (not logged in)
+        'rest_framework.throttling.UserRateThrottle'   # For logged-in users
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '10/minute',  # Guests get 10 requests per min
+        'user': '1000/day',    # Users get 1000 requests per day
+        'sensitive_action': '5/minute', # <--- NEW SCOPE
+    }
+}
+
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+    'ROTATE_REFRESH_TOKENS': True, # Important: Issue new refresh token on use
+    'BLACKLIST_AFTER_ROTATION': True, # Important: Old refresh token becomes invalid
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    "UPDATE_LAST_LOGIN": True,                       
+
+}
+
+REST_USE_JWT = True
+
+REST_AUTH = {
+    'USE_JWT': True,
+    'JWT_AUTH_COOKIE': None,         
+    'JWT_AUTH_REFRESH_COOKIE': None,  # <--- Must be explicitly None
+    'JWT_AUTH_HTTPONLY': False,       # Optional, but good to be explicit
+    "REGISTER_SERIALIZER": "users.api.serializers.auth_serializers.CustomRegisterSerializer",
+
+}
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+
+# ACCOUNT_USER_MODEL_USERNAME_FIELD = None  
+# ACCOUNT_EMAIL_VERIFICATION = "none"
+# ACCOUNT_LOGIN_METHODS = {"email"}
+# ACCOUNT_UNIQUE_EMAIL = True
+
+# ACCOUNT_SIGNUP_FIELDS = {
+#     "email": {"required": True},
+#     "password1": {"required": True},
+#     "password2": {"required": True},
+# }
+
+
+
 
 TEMPLATES = [
     {

@@ -11,10 +11,9 @@ djangorestframework
 djangorestframework-simplejwt
 
 dj-rest-auth
-dj-rest-auth[with_social]
 
-django-allauth
-django-allauth[socialaccount]
+# django-allauth
+# django-allauth[socialaccount]
 
 django-cors-headers
 dj-database-url

@@ -1,17 +1,7 @@
-export type TripType = {
+export type StationType = {
   id: string;
-  route: RouteType;
-  departure_time: string;
-  arrival_time: string | null;
-  status: string;
-  seats_available: number;
-  base_price: string;
-  bus: {
-    id: string;
-    plate_number: string;
-    capacity: number;
-    bus_type: string;
-  };
+  name: string;
+  location: string;
 };
 
 export type RouteType = {
@@ -25,5 +15,22 @@ export type BusType = {
   id: string;
   plate_number: string;
   capacity: number;
-  category: number; // e.g. 1 = Standard, 2 = Luxury (You can map this later)
+};
+
+export type TripType = {
+  id: string;
+  route: RouteType;
+  departure_station: StationType;
+  arrival_station: StationType;
+  bus: BusType;
+  driver: {
+    id: string;
+    name: string;
+    phone: string;
+  };
+  departure_time: string;
+  arrival_time: string | null;
+  base_price: string;
+  status: "SCHEDULED" | "ONGOING" | "COMPLETED" | "CANCELLED";
+  seats_available: number;
 };

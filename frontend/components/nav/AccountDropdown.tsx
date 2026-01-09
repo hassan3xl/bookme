@@ -28,56 +28,18 @@ export function AccountDropdown() {
     <div>
       <>
         {user ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <User size={16} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{"User"}</p>
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/account"
-                  className="cursor-pointer flex items-center gap-2"
-                >
-                  <User className="h-4 w-4" />
-                  Account
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/account/settings"
-                  className="cursor-pointer flex items-center gap-2"
-                >
-                  <Settings2 className="h-4 w-4" />
-                  Settings
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="cursor-pointer text-red-600 focus:text-red-600 flex items-center gap-2"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Link
+            href="/account/"
+            className="flex items-center gap-2 border border-border p-2 rounded-full"
+          >
+            <User2 className="text-green-800" />
+          </Link>
         ) : (
           <Link
             href="/auth/signin"
             className="flex items-center gap-2 border border-border p-2 rounded-full"
           >
-            <User2 />
+            <User2 className="text-red-800" />
           </Link>
         )}
       </>

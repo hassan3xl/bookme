@@ -8,89 +8,106 @@ interface User {
   email: string;
 }
 
-// 1. Update arguments to accept refreshToken
+/**
+ * Called after successful login
+ * Stores user + tokens in cookies
+ */
 export async function handleLogin(
   user: User,
   accessToken: string,
   refreshToken: string
 ) {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
 
-  // Save user data (visible to client)
+  // Public (non-httpOnly) user data
   cookieStore.set("session_user", JSON.stringify(user), {
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
     sameSite: "lax",
   });
 
-  // Save access token (httpOnly)
+  // Access token (httpOnly)
   cookieStore.set("session_access_token", accessToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 7, // 7 days (Matches your refresh token lifetime)
+    maxAge: 60 * 60 * 24 * 7,
     path: "/",
     sameSite: "lax",
   });
 
-  // 2. Save refresh token (httpOnly) - THIS WAS MISSING
+  // Refresh token (httpOnly)
   cookieStore.set("session_refresh_token", refreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
     path: "/",
     sameSite: "lax",
   });
 }
 
+/**
+ * Read access token from cookies
+ */
 export async function getAccessToken(): Promise<string | null> {
-  return (await cookies()).get("session_access_token")?.value || null;
+  return cookies().get("session_access_token")?.value ?? null;
 }
 
+/**
+ * Read refresh token from cookies
+ */
 export async function getRefreshToken(): Promise<string | null> {
-  return (await cookies()).get("session_refresh_token")?.value || null;
+  return cookies().get("session_refresh_token")?.value ?? null;
 }
 
+/**
+ * Read logged-in user
+ */
 export async function getSessionUser(): Promise<User | null> {
-  const user = (await cookies()).get("session_user")?.value;
-  return user ? JSON.parse(user) : null;
+  const value = cookies().get("session_user")?.value;
+  return value ? JSON.parse(value) : null;
 }
 
+/**
+ * Clear all auth cookies
+ */
 export async function resetAuthCookies() {
-  const cookieStore = await cookies();
+  const cookieStore = cookies();
+
   cookieStore.set("session_user", "", { maxAge: 0, path: "/" });
   cookieStore.set("session_access_token", "", { maxAge: 0, path: "/" });
-  cookieStore.set("session_refresh_token", "", { maxAge: 0, path: "/" }); // Clear this too!
+  cookieStore.set("session_refresh_token", "", { maxAge: 0, path: "/" });
 }
 
+/**
+ * Refresh access token using refresh token
+ */
 export async function refreshToken(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const refreshTokenValue = cookieStore.get("session_refresh_token")?.value;
+  const cookieStore = cookies();
+  const refresh = cookieStore.get("session_refresh_token")?.value;
 
-  if (!refreshTokenValue) {
-    // No token to refresh with, clear everything
+  if (!refresh) {
     await resetAuthCookies();
     return null;
   }
 
   try {
-    const response = await fetch(
+    const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/token/refresh/`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh: refreshTokenValue }),
+        body: JSON.stringify({ refresh }),
       }
     );
 
-    if (!response.ok) {
+    if (!res.ok) {
       await resetAuthCookies();
       return null;
     }
 
-    const data = await response.json();
+    const data = await res.json();
     const newAccessToken = data.access;
 
-    // 1. Save to cookies (for future requests)
     cookieStore.set("session_access_token", newAccessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -99,9 +116,8 @@ export async function refreshToken(): Promise<string | null> {
       sameSite: "lax",
     });
 
-    // 2. IMPORTANT: Return the string immediately for the current request
     return newAccessToken;
-  } catch (error) {
+  } catch {
     await resetAuthCookies();
     return null;
   }

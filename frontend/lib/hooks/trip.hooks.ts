@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { tripsApi } from "../api/trips.api";
 
-export function useGetCommunities() {
+export function useGetTrips() {
   return useQuery({
     queryKey: ["trips"],
     queryFn: () => tripsApi.getTrips(),
@@ -17,3 +17,15 @@ export function useGetTrip(tripId: string) {
     enabled: !!tripId,
   });
 }
+
+export const useBookTrip = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (tripData: any) => tripsApi.bookTrip(tripData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["trips"] });
+      toast.success("Trip Booked Successfully!");
+    },
+  });
+};

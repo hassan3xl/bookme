@@ -10,4 +10,9 @@ export const tripsApi = {
     const res = await apiService.get(`/trips/${tripId}/`);
     return res;
   },
+
+  bookTrip: async (tripData: any) => {
+    const res = await apiService.post(`/bookings/book/user/`, tripData);
+    return res;
+  },
 };

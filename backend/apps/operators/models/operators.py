@@ -58,13 +58,13 @@ class OperatorStaff(models.Model):
 
 class Driver(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
-    user = models.OneToOneField("users.User", on_delete=models.CASCADE)
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
+    user = models.OneToOneField("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    operator = models.ForeignKey(Operator, on_delete=models.CASCADE, related_name='drivers', null=True, blank=True) # to be removed later
+    name = models.CharField(max_length=255, null=True, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
     state = models.CharField(max_length=100, blank=True)
-    zip_code = models.CharField(max_length=10, blank=True)
     is_verified = models.BooleanField(default=False)
 
     def __str__(self):
-        return self.user.email
+        return self.name

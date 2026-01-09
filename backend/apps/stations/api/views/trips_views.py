@@ -15,12 +15,15 @@ class TripListView(generics.ListAPIView):
 
     def get_queryset(self):
         # Basic filtering: Only show future trips
+        
+        
         queryset = Trip.objects.filter(departure_time__gt=timezone.now(), status='SCHEDULED')
         
         # URL parameters for filtering (e.g., ?source=Yola&destination=Jalingo)
         source = self.request.query_params.get('source')
         destination = self.request.query_params.get('destination')
         date = self.request.query_params.get('date') # YYYY-MM-DD
+        
 
         if source:
             queryset = queryset.filter(route__source__icontains=source)

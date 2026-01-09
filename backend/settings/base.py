@@ -8,8 +8,7 @@ AUTH_USER_MODEL = 'users.User'
 
 # Application definition
 
-sys.path.append(str(BASE_DIR / 'apps'))
-
+sys.path.insert(0, str(BASE_DIR))
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -28,10 +27,11 @@ INSTALLED_APPS = [
     'dj_rest_auth',
     'corsheaders',
 
-    'bookings',
-    'stations',
-    'users',
-    'operators',
+    'apps.bookings.apps.BookingsConfig',
+    'apps.stations.apps.StationsConfig',
+    "apps.taxations.apps.TaxationsConfig",
+    "apps.users.apps.UsersConfig",
+    'apps.operators.apps.OperatorsConfig',
 ]
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True

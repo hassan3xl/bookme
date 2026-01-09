@@ -9,7 +9,7 @@ class Station(models.Model):
     location = models.TextField()
 
     def __str__(self):
-        return self.name
+        return self.name    
 
 class StationAgent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
@@ -17,7 +17,6 @@ class StationAgent(models.Model):
     station = models.ForeignKey("stations.Station", on_delete=models.CASCADE)
     is_active = models.BooleanField(default=True)
     is_verified = models.BooleanField(default=False)
-    is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.user.email} - {self.user.first_name} {self.user.last_name}"
@@ -32,17 +31,32 @@ class Route(models.Model):
     def __str__(self):
         return f"{self.source} to {self.destination}"
 
+
 class Trip(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
 
     route = models.ForeignKey(Route, on_delete=models.CASCADE)
+
+    departure_station = models.ForeignKey(
+        Station,
+        on_delete=models.PROTECT,
+        related_name="departing_trips",
+        null=True
+    )
+    arrival_station = models.ForeignKey(
+        Station,
+        on_delete=models.PROTECT,
+        related_name="arriving_trips",
+        null=True
+    )
+
     bus = models.ForeignKey("operators.Bus", on_delete=models.PROTECT)
     driver = models.ForeignKey("operators.Driver", on_delete=models.SET_NULL, null=True)
 
     departure_time = models.DateTimeField()
     arrival_time = models.DateTimeField(null=True, blank=True)
 
-    base_price = models.DecimalField(max_digits=10, decimal_places=2, default=0) # to be removed later
+    base_price = models.DecimalField(max_digits=10, decimal_places=2)
 
     status = models.CharField(
         max_length=20,
@@ -54,6 +68,7 @@ class Trip(models.Model):
         ],
         default='SCHEDULED'
     )
+
 
     @property
     def seats_available(self):

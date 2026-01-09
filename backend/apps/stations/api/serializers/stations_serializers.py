@@ -9,9 +9,10 @@ from operators.api import (
     DriverSerializer
 )
 from stations.models import (
-    Trip, Route, 
+    Trip, Route, Station
     
 )
+
 from operators.models import (
     Bus, BusFeature,
     BusCategory
@@ -22,17 +23,27 @@ class RouteSerializer(serializers.ModelSerializer):
         model = Route
         fields = ['id', 'source', 'destination', 'estimated_duration']
 
+class StationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Station
+        fields = ['id', 'name', 'location']
+
+
 class TripSerializer(serializers.ModelSerializer):
     route = RouteSerializer(read_only=True)
     bus = BusSerializer(read_only=True)
     driver = DriverSerializer(read_only=True)
     seats_available = serializers.IntegerField(read_only=True)
+    arrival_station = StationSerializer(read_only=True)
+    departure_station = StationSerializer(read_only=True)
 
     class Meta:
         model = Trip
         fields = [
             'id',
             'route',
+            'departure_station',
+            'arrival_station',
             'bus',
             'driver',
             'departure_time',

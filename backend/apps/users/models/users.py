@@ -37,6 +37,8 @@ class User(AbstractUser):
     username = None  # remove username completely
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=20, blank=True)
+    is_agent = models.BooleanField(default=False)
+
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []  # must be empty
